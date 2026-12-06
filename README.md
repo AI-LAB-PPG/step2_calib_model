@@ -10,7 +10,7 @@ Step 1 의 무호흡 감지 모델은 착용 직후 **약 90초의 정상 호흡
 |---|---|---|
 | Step 1 | `step1_apnea_model` | PPG 기반 apnea 감지 모델 학습 / 실시간 추론 / 정확도 평가 |
 | **Step 2** | `step2_calib_model` (현재) | calibration 품질 판정 모델 (good / bad) |
-| Step 3 | `step3_final_model` | Step 2 모델로 학습 데이터 선별 → 최종 모델 학습 및 비교 |
+| Step 3 | `step3_retrain` | Step 2 모델로 학습 데이터 선별 → 최종 모델 학습 및 비교 |
 
 전체 흐름은 아래 8단계입니다.
 

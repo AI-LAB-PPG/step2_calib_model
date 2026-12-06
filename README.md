@@ -68,7 +68,7 @@ __*3_calib_feature_screen.py*__ 는 35개 feature 각각이 good 과 bad 에서 
 ```bash
 python 3_calib_feature_screen.py --labels_csv 2_cali_label/<tag>/calib_labels.csv --label_cols final_label --segments_data_root <조각 파일 폴더> --test_module beat_accuracy_real_test.py --outdir 3_feature_screen
 ```
-![img_1.png](img_1.png)
+<img width="1096" height="1217" alt="image" src="https://github.com/user-attachments/assets/5656ff0f-f994-4983-9fd7-37677373814a" />
 
 
 ## 4. Calibration Classifier
@@ -88,7 +88,7 @@ __*4_train_calib_classifier.py*__ 는 선별된 feature 로 good / bad 분류기
 ```bash
 python 4_train_calib_classifier.py --labels_csv 2_cali_label/<tag>/calib_labels.csv --label_col final_label --features_csv 3_feature_screen/calib_features.csv --features FO_SP_s__mean FO_SP_s__cv SP_DN_s__cv --test_module beat_accuracy_real_test.py --outdir 4_calib_classifier
 ```
-![img_2.png](img_2.png)
+<img width="784" height="728" alt="image" src="https://github.com/user-attachments/assets/bf125fa8-efb6-4bd5-9246-10a4a5d820f7" />
 
 
 ## 5 ~ 7. 새 데이터에서 효과 검증
@@ -104,7 +104,7 @@ python 5_test_sweep.py --full_data_root <새 원본 녹화 폴더> --segments_da
 python 6_eval_calib_benefit.py --sweep_dir 5_test_sweep --model 4_calib_classifier/calib_classifier.joblib --segments_data_root <조각 파일 폴더> --train_label_summary 2_cali_label/<tag>/label_summary.json --test_module beat_accuracy_real_test.py --outdir 6_eval
 python 7_calib_model_confusion.py --test_candidates 6_eval/candidates.csv --label_summary 2_cali_label/<tag>/label_summary.json --train_cv 4_calib_classifier/cv_predictions.csv --model 4_calib_classifier/calib_classifier.joblib --outdir 7_confusion
 ```
-![img.png](img.png)
+<img width="813" height="352" alt="image" src="https://github.com/user-attachments/assets/43792c93-be9a-456f-a479-cec907abd2ef" />
 
 
 ## 설치

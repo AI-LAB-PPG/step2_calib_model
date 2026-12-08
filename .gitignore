@@ -21,8 +21,8 @@
 !/3_calib_feature_screen.py
 !/4_train_calib_classifier.py
 !/5_test_sweep.py
-!/6_eval_calib_benefit.py
-!/7_calib_model_confusion.py
+!/6_calib_model_confusion.py
+!/7_compare_calib_filter.py
 
 # 공용 모듈
 !/calib_features.py

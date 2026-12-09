@@ -98,17 +98,19 @@ python 4_train_calib_classifier.py --labels_csv 2_cali_label/<tag>/calib_labels.
   - 정답 : 학습 때와 같은 라벨 기준(```label_summary.json```)을 후보별 정확도에 적용합니다. 평가 구간이 부족한 후보는 제외합니다.
   - 판정 : 후보 파일 앞 90초로 feature 를 계산해 ```p_good``` 을 구합니다. cali 가 없는 사람은 ```base1``` 을 cali 로 간주합니다 (```--cali_fallback```).
   - 혼동행렬, balanced acc, AUC 를 사람 단위 95% CI 와 함께 계산하고, 자세별 / 후보별로도 나눠 봅니다. 후보별 정답과 판정은 ```candidates.csv``` 로 저장됩니다.
+ <img width="813" height="352" alt="image" src="https://github.com/user-attachments/assets/43792c93-be9a-456f-a479-cec907abd2ef" />
 - __*7_compare_calib_filter.py*__ : 캘브 모델이 실제로 쓸모 있는지 봅니다. 테스트 파일마다 Step 1 과 같은 방식(cali 있으면 cali, 없으면 base1)으로 실시간 추론해 beat / chunk 정확도를 구하고, 그 calibration 을 캘브 모델로 판정합니다.
   - **기존(전체 세션)** vs **필터 후(good 판정 세션만)** 정확도를 비교합니다 (pooled / macro balanced acc, recall, specificity).
   - 판단 기준 : 필터 후 정확도가 오르고, 사람 단위 bootstrap CI 하한 > 0, 같은 수를 무작위로 / 자세별 무작위로 뺀 경우보다 좋고(```p_random```, ```p_posture```), 남은 세션 비율이 ```--min_coverage``` 이상이면 효과 있음으로 봅니다.
   - 비교용으로 stand 세션을 전부 뺀 결과와, ```p_good``` 과 세션 정확도의 순위 상관(Spearman)도 함께 출력합니다.
+<img width="1148" height="1092" alt="image" src="https://github.com/user-attachments/assets/32fe686f-14e3-46d2-b747-b2c56394d46f" />
 
 ```bash
 python 5_test_sweep.py --full_data_root <새 원본 녹화 폴더> --segments_data_root <조각 파일 폴더> --model_path <step1 모델.pt> --outdir 5_test_sweep
 python 6_calib_model_confusion.py --sweep_dir 5_test_sweep --segments_data_root <조각 파일 폴더> --label_summary 2_cali_label/<tag>/label_summary.json --model 4_calib_classifier/calib_classifier.joblib --train_cv 4_calib_classifier/cv_predictions.csv --test_module beat_accuracy_real_test.py --outdir 6_confusion
 python 7_compare_calib_filter.py --test_root <새 원본 녹화 폴더> --gt_root <조각 파일 폴더> --model_path <step1 모델.pt> --calib_model 4_calib_classifier/calib_classifier.joblib --test_module beat_accuracy_real_test.py --outdir 7_compare
 ```
-<img width="813" height="352" alt="image" src="https://github.com/user-attachments/assets/43792c93-be9a-456f-a479-cec907abd2ef" />
+
 
 
 ## 설치

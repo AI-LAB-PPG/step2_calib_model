@@ -2,25 +2,9 @@
 # -*- coding: utf-8 -*-
 
 """
-1126_test_sweep.py
+5_test_sweep.py
 캘브 모델 테스트용 sweep: 10월 이후 새 데이터에서 후보 calibration(cali, base1, base2, base3) 각각으로
-무호흡 알고리즘을 돌려 beat / chunk / SOS 정확도를 계산한다. (1123_cali_sweep_test_*_only_part1.py 기반)
-
-1123 대비 바뀐 점
-  1) 테스트 subject 선택: 날짜 필터 없음. --full_data_root 안에서 GT(raw/base*.csv)와 이름이 매칭되는
-     모든 subject를 테스트 (특정 subject만 돌리려면 --subjects 사용).
-     cali.csv 가 없는 subject도 base1/base2/base3 calibration으로 정상 평가된다 (cali 행만 skipped에 기록).
-  2) 후보 calibration = --calib_names (기본 cali base1 base2 base3). raw 폴더의 <이름>.csv 를 calibration으로 사용.
-  3) cali 위치 찾기: cali 는 build_ground_truth 의 평가 구간(base/apnea)이 아니므로, 원본 part1 파일 안에서
-     raw 값 앞 --gt_match_len 샘플 완전 일치 (+ timestamp가 있으면 가장 가까운 위치)로 직접 찾는다.
-     찾은 구간은 base 와 똑같이 평가에서 제외 (calib_source).
-     -> 검증: base 구간도 같은 방법으로 찾아서 build_ground_truth 결과와 몇 초 차이 나는지 [ALIGN-CHECK] 로 출력.
-  4) build_ground_truth 에는 base*/apnea* 파일만 복사한 임시 폴더를 넘긴다 (cali.csv 가 섞여 오작동하는 것 방지).
-  5) part1만 사용 (--part_policy part1_only 기본, 1123과 동일).
-
-평가 방식은 1123과 동일 (calibration 구간 제외, 파일 처음부터 끝까지 streaming, 1011 평가 함수 재사용).
-결과 형식도 동일 (calib_sweep_all.csv 의 calib_base 컬럼에 cali / base1 / ... 가 들어감)
--> 1126_eval_calib_benefit.py 가 이 결과를 읽어 캘브 모델 효과를 비교한다.
+무호흡 알고리즘을 돌려 beat / chunk / SOS 정확도를 계산한다. (1_cali_sweep_test_*_only_part1.py 기반)
 
 실행 예시
   python 1126_test_sweep.py ^
@@ -132,7 +116,7 @@ def check_module(mod, mode: str, path: str, is_core: bool):
 
 
 # ============================================================
-# 파일 탐색 (0923_cali_test.py와 동일한 규칙)
+# 파일 탐색 (1_cali_sweep_test.py와 동일한 규칙)
 # ============================================================
 
 _NUM_RE = re.compile(r"(base|apnea)(\d+)\.csv$", re.IGNORECASE)
@@ -380,7 +364,7 @@ def preds_equal(a: pd.DataFrame, b: pd.DataFrame) -> bool:
 
 
 # ============================================================
-# 평가 (1011 함수 재사용 + calibration 구간 제외)
+# 평가 (calibration 구간 제외)
 # ============================================================
 
 def _flat_metrics(m: Dict, prefix: str) -> Dict:

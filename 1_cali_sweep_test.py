@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-1112_cali_sweep_test.py
+1_cali_sweep_test.py
 Calibration sweep + 정확도 (beat / chunk / SOS) 통합 코드
 
 목적
@@ -19,29 +19,6 @@ Calibration sweep + 정확도 (beat / chunk / SOS) 통합 코드
   sos   : 1011_sos_segment_accuracy_real_test.py 의 evaluate_chunkwise(SOS) + evaluate_segment_sos
   -> 평가 함수는 각 파일을 import해서 그대로 재사용한다 (로직 복붙/수정 없음).
      신호처리/모델/실시간 추론도 첫 번째 모듈의 것을 그대로 사용한다.
-
-1011 코드와 달라지는 점 (calibration이 "파일 앞 90초"가 아니라 "파일 중간의 baseK"이기 때문)
-  1) 평가 함수에는 ref_seconds=0 을 넘긴다 -> 파일 처음부터 청크 생성/평가.
-  2) calibration으로 쓴 baseK 구간은 GT 목록에서 뺀다 -> 그 구간 beat/청크는 자동으로
-     outside_gt(평가 제외)가 되고, 구간 단위 평가에서도 빠진다 (자기 자신을 detect하는 순환 방지).
-  3) apnea 종료 후 꼬리(post_apnea_sec)가 baseK에 걸치는 청크도 'calib_source'로 추가 제외.
-  4) 원본 파일은 sample 0부터 끝까지 전부 흘려보낸다 (calibration 구간도 건너뛰지 않음 —
-     causal model의 context 연속성 유지, 0923과 동일). ref 마지막 19 beat로 prefill.
-
-part 파일 처리 (--part_policy, 기본 part1_only)
-  - part1/part2로 나뉜 subject는 part2가 손 위치를 바꾼 다른 자세이므로 part1만 query로 사용한다.
-    -> part1에 정렬되는 base/apnea만 calibration/평가에 들어가고, part2 구간(base4/5, apnea4/5 등)은
-       calibration으로도 평가 대상으로도 쓰지 않는다 (skipped.csv에 reason=part_excluded 로 남김).
-  - --part_policy all 이면 예전처럼 part1/part2 모두 사용.
-
-정렬 (모든 구간을 같은 sample-index 좌표계로)
-  - base/apnea 조각의 위치는 1011의 build_ground_truth (timestamp ±pad + raw value exact match)로 찾는다.
-  - part1/part2로 나뉜 subject는 후보 파일마다 정렬해서, baseK가 정렬된 파일 = 그 calibration의 query 파일.
-
-속도 최적화
-  - RealtimeBeatExtractor 출력은 calibration(mu/sd)과 무관하므로 query 파일당 1번만 추출해서 캐시하고,
-    calibration마다 detector(정규화 -> 모델 -> smoothing -> hysteresis)만 다시 돌린다.
-  - 결과는 원래 순차 루프와 완전히 동일하다. --verify_cache 로 첫 calibration에서 직접 비교 검증 가능.
 
 출력 (--outdir)
   calib_sweep_all.csv           : (subject, calib_base) 1줄 = 1 calibration, 3방식 지표 + calibration 통계
@@ -158,7 +135,7 @@ def check_module(mod, mode: str, path: str, is_core: bool):
 
 
 # ============================================================
-# 파일 탐색 (0923_cali_test.py와 동일한 규칙)
+# 파일 탐색
 # ============================================================
 
 _NUM_RE = re.compile(r"(base|apnea)(\d+)\.csv$", re.IGNORECASE)
@@ -366,7 +343,7 @@ def preds_equal(a: pd.DataFrame, b: pd.DataFrame) -> bool:
 
 
 # ============================================================
-# 평가 (1011 함수 재사용 + calibration 구간 제외)
+# 평가 (calibration 구간 제외)
 # ============================================================
 
 def _flat_metrics(m: Dict, prefix: str) -> Dict:

@@ -2,9 +2,8 @@
 # -*- coding: utf-8 -*-
 
 """
-1123_calib_feature_goodbad.py
+3_calib_feature_screen.py
 Calibration 90초 신호의 feature가 good / bad calibration에서 다르게 나타나는지 확인하는 단순화 버전.
-(1116_calib_feature_screen.py 에서 목표에 필요한 것만 남김)
 
 질문 하나만 본다
   "good 라벨 calibration과 bad 라벨 calibration에서 이 feature 분포가 다른가?

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-train_calib_classifier.py
+4_train_calib_classifier.py
 calibration 90초 feature 4개로 good / bad calibration 분류기를 학습하고, 사람 단위로 검증한다.
 
 feature (beat / chunk Absolute 라벨 모두에서 '유효'였던 4개)
@@ -237,7 +237,6 @@ def lopo_predictions(df: pd.DataFrame, args) -> pd.DataFrame:
 # ============================================================
 # 평가
 # ============================================================
-
 def at_threshold(y: np.ndarray, p: np.ndarray, thr: float) -> Dict:
     pred = (p >= thr).astype(int)
     tp, fn = int(((pred == 1) & (y == 1)).sum()), int(((pred == 0) & (y == 1)).sum())

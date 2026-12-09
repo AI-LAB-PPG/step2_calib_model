@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 
 """
-1112_cali_label.py
+2_cali_label.py
 Calibration good / bad 자동 라벨링 (코드 2 — 분류기 학습 전 단계)
 
 입력
-- 코드 1(1112_cali_sweep_test*.py)이 만든 calib_sweep_all.csv (1줄 = subject x calib_base)
+- 코드 1(1_cali_sweep_test*.py)이 만든 calib_sweep_all.csv (1줄 = subject x calib_base)
 - 여러 개를 넣으면(예: SOS 버전 / TTA 버전) 각각 라벨링하고, 두 결과의 라벨 일치도도 비교한다.
 
 라벨링 방식 (한 calibration마다 3개 라벨을 만들고 규칙으로 최종 라벨 결정)
@@ -42,8 +42,8 @@ Calibration good / bad 자동 라벨링 (코드 2 — 분류기 학습 전 단�
 여러 입력이면 --outdir 에 label_compare_<A>_vs_<B>.csv + 콘솔 crosstab/kappa
 
 실행 예시
-  python 1112_cali_label.py ^
-      --sweep_csv 1112_cali_sweep_outputs_SOS/calib_sweep_all.csv 1112_cali_sweep_outputs_TTA/calib_sweep_all.csv ^
+  python 2_cali_label.py ^
+      --sweep_csv 1_cali_sweep_outputs_SOS/calib_sweep_all.csv 1_cali_sweep_outputs_TTA/calib_sweep_all.csv ^
       --tags SOS TTA
 """
 
@@ -73,6 +73,7 @@ CALIB_FEATURES = ["FO_SP_s", "Downstroke_vel", "HR_bpm", "RR_s", "QI"]
 # 입력 / 적격성
 # ============================================================
 
+# 이전 sweep에서 만든 표
 def load_sweep(path: str) -> pd.DataFrame:
     df = pd.read_csv(path, encoding="utf-8-sig")
     need = {"subject", "calib_base"}
@@ -148,7 +149,8 @@ def gmm_cuts(x: np.ndarray, conf: float, seed: int = 0) -> Optional[Tuple[float,
     if hi == lo or means[hi] - means[lo] < 1e-6:
         return None
 
-    # 두 평균 사이에서만 posterior를 본다 (양 끝 꼬리에서 분산 차이로 posterior가 뒤집히는 것 방지)
+    # 두 평균 사이에서만 posterior를 본다 (양 끝 꼬리에서 분산 차이로 posterior가 뒤집히는 것 방지)]
+    # 0.2처럼 낮은 점수가 꼬리의 확률 때문에 good으로 붙는 것을 피함
     grid = np.linspace(means[lo], means[hi], 4001)
     post = g2.predict_proba(grid.reshape(-1, 1))[:, hi]
     thr = float(grid[np.argmin(np.abs(post - 0.5))])

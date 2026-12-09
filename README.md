@@ -88,7 +88,8 @@ __*4_train_calib_classifier.py*__ 는 선별된 feature 로 good / bad 분류기
 ```bash
 python 4_train_calib_classifier.py --labels_csv 2_cali_label/<tag>/calib_labels.csv --label_col final_label --features_csv 3_feature_screen/calib_features.csv --features FO_SP_s__mean FO_SP_s__cv SP_DN_s__cv --test_module beat_accuracy_real_test.py --outdir 4_calib_classifier
 ```
-<img width="784" height="728" alt="image" src="https://github.com/user-attachments/assets/bf125fa8-efb6-4bd5-9246-10a4a5d820f7" />
+<img width="784" height="728" alt="image" src="https://github.com/user-attachments/assets/bf33b495-15ab-49ce-8a2a-aeb6f3984fca" />
+
 
 
 ## 5 ~ 7. 새 데이터에서 효과 검증

@@ -5,7 +5,6 @@
 3_calib_feature_screen.py
 Calibration 90초 신호의 feature가 good / bad calibration에서 다르게 나타나는지 확인하는 단순화 버전.
 
-질문 하나만 본다
   "good 라벨 calibration과 bad 라벨 calibration에서 이 feature 분포가 다른가?
    그리고 그 차이가 몇몇 사람 때문이 아니라 여러 사람에게서 일관되게 나타나는가?"
 
@@ -78,7 +77,7 @@ from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from scipy.stats import rankdata  # noqa: E402
 
 FEATS5 = ["FO_SP_s", "Downstroke_vel", "HR_bpm", "RR_s", "QI"]
-SHAPE5 = ["SP_DN_s", "Amp_SP", "Upstroke_vel", "Amp_DP", "DN_DP_s"]
+SHAPE5 = ["SP_DN_s", "Amp_SP", "Upstroke_vel"]
 WAVE_FEATS = FEATS5 + SHAPE5
 STATS = ["mean", "sd", "cv"]
 EXTRA = ["RR_rmssd_ms", "rr_jump_ratio", "missing_ratio", "beat_count_ratio", "dp_missing_ratio"]
@@ -269,13 +268,18 @@ def compute_features(mod, raw: np.ndarray, args) -> Tuple[Dict, Dict]:
         med = pd.Series(rr).rolling(5, min_periods=3).median().shift(1).to_numpy()
         ratio = rr / med
         fin = np.isfinite(ratio)
+        # 주변 rr에 비해 크게 튄 rr의 비율
         out["rr_jump_ratio"] = float(np.mean((ratio[fin] > 1.6) | (ratio[fin] < 0.6))) if fin.sum() else np.nan
         nn = np.isfinite(rr) & ~(fin & ((ratio > 1.2) | (ratio < 0.8)))      # 국소 중앙 ±20% 밖 = 비정상 beat
         d = (rr[1:] - rr[:-1])[nn[1:] & nn[:-1]]
+        # 비정상 후보를 제외한 인접 RR 차이의 크기
         out["RR_rmssd_ms"] = float(np.sqrt(np.mean(d ** 2))) if len(d) >= 10 else np.nan
+        # 5개 특징 중 결측률이 가장 높은 특징의 결측률
         out["missing_ratio"] = float(max(bt[f].isna().mean() for f in FEATS5))
         hr_med = float(np.nanmedian(bt["HR_bpm"])) if bt["HR_bpm"].notna().any() else np.nan
+        # 예상 박동 수 대비 실제 검출된 박동 수
         out["beat_count_ratio"] = len(bt) / (dur * hr_med / 60.0) if np.isfinite(hr_med) and hr_med > 0 else np.nan
+        # DP 결측 표시의 평균
         out["dp_missing_ratio"] = float(bt["dp_missing"].mean())
     return out, log
 
@@ -284,6 +288,7 @@ def compute_features(mod, raw: np.ndarray, args) -> Tuple[Dict, Dict]:
 # 통계
 # ============================================================
 
+# good과 bad 중 어느 쪽 값이 얼마나 큰지
 def cliffs_delta(g: np.ndarray, b: np.ndarray) -> float:
     """P(good > bad) - P(good < bad). rank 기반 O(n log n)."""
     if len(g) < 2 or len(b) < 2:
@@ -292,7 +297,7 @@ def cliffs_delta(g: np.ndarray, b: np.ndarray) -> float:
     auc = (r[:len(g)].sum() - len(g) * (len(g) + 1) / 2) / (len(g) * len(b))
     return float(2 * auc - 1)
 
-
+# 사람 구성이 달라져도 그 차이가 안정적인지
 def person_bootstrap_ci(x, lab, person, n_boot, rng, min_each=3) -> Tuple[float, float]:
     """사람을 복원추출 -> 뽑힌 사람의 calibration 전부로 delta 재계산 -> 2.5/97.5 백분위."""
     persons = np.unique(person)
@@ -309,7 +314,7 @@ def person_bootstrap_ci(x, lab, person, n_boot, rng, min_each=3) -> Tuple[float,
         return np.nan, np.nan
     return float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))
 
-
+# 같은 사람 내에도 good/bad 차이의 방향이 일관적인지
 def within_person(x, lab, person) -> Tuple[int, float]:
     """good과 bad를 둘 다 가진 사람: 사람 안에서 mean(good) - mean(bad) 의 부호. (사람 수, good이 큰 비율)"""
     diffs = []
@@ -322,7 +327,7 @@ def within_person(x, lab, person) -> Tuple[int, float]:
     diffs = diffs[diffs != 0]
     return len(diffs), (float(np.mean(diffs > 0)) if len(diffs) else np.nan)
 
-
+# 특징값의 전체 변동 중 사람별 평균 차이의 영향은 얼마인지
 def person_share(x, person) -> float:
     tot = np.var(x)
     if tot <= 0:

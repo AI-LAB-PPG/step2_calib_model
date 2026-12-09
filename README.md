@@ -68,7 +68,7 @@ __*3_calib_feature_screen.py*__ 는 35개 feature 각각이 good 과 bad 에서 
 ```bash
 python 3_calib_feature_screen.py --labels_csv 2_cali_label/<tag>/calib_labels.csv --label_cols final_label --segments_data_root <조각 파일 폴더> --test_module beat_accuracy_real_test.py --outdir 3_feature_screen
 ```
-<img width="1096" height="1217" alt="image" src="https://github.com/user-attachments/assets/5656ff0f-f994-4983-9fd7-37677373814a" />
+<img width="1096" height="1217" alt="image" src="https://github.com/user-attachments/assets/93cf8c9f-6948-48d3-9b52-64f44d4452dd" />
 
 
 ## 4. Calibration Classifier

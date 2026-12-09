@@ -56,10 +56,10 @@ __*calib_features.py*__ 는 calibration 90초 신호 하나에서 아래 feature
 
 - beat 파형 feature 10개 × ```mean``` / ```sd``` / ```cv``` (90초 평균 수준과 90초 동안의 흔들림)
   - 모델 입력 5개 : ```FO_SP_s```, ```Downstroke_vel```, ```HR_bpm```, ```RR_s```, ```QI```
-  - 파형 5개 : ```SP_DN_s```, ```Amp_SP```, ```Upstroke_vel```, ```Amp_DP```, ```DN_DP_s```
+  - 파형 5개 : ```SP_DN_s```, ```Amp_SP```, ```Upstroke_vel```,
 - 보조 5개 : ```RR_rmssd_ms```, ```rr_jump_ratio```, ```missing_ratio```, ```beat_count_ratio```, ```dp_missing_ratio```
 
-__*3_calib_feature_screen.py*__ 는 35개 feature 각각이 good 과 bad 에서 다른지 확인합니다.
+__*3_calib_feature_screen.py*__ 는 29개 feature 각각이 good 과 bad 에서 다른지 확인합니다.
 - 차이 크기 : *Cliff's delta* (```-1 ~ +1```)
 - 신뢰구간 : 같은 사람의 calibration 여러 개는 독립이 아니므로 **사람 단위 bootstrap** 95% CI
 - 같은 사람 안에서도 같은 방향인지(within-person), 사람 고유값의 비중(person_share)도 함께 계산

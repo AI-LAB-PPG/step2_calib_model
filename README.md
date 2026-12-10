@@ -103,7 +103,8 @@ python 4_train_calib_classifier.py --labels_csv 2_cali_label/<tag>/calib_labels.
   - 판단 기준 : 필터 후 정확도가 오르고, 사람 단위 bootstrap CI 하한 > 0, 같은 수를 무작위로 / 자세별 무작위로 뺀 경우보다 좋고(```p_random```, ```p_posture```), 남은 세션 비율이 ```--min_coverage``` 이상이면 효과 있음으로 봅니다.
   - 비교용으로 stand 세션을 전부 뺀 결과와, ```p_good``` 과 세션 정확도의 순위 상관(Spearman)도 함께 출력합니다.
 
- <img width="813" height="352" alt="image" src="https://github.com/user-attachments/assets/43792c93-be9a-456f-a479-cec907abd2ef" />
+<img width="822" height="346" alt="image" src="https://github.com/user-attachments/assets/d49ea4d5-916a-42c0-8dcd-1fe3fff5def5" />
+
 <img width="1148" height="1092" alt="image" src="https://github.com/user-attachments/assets/32fe686f-14e3-46d2-b747-b2c56394d46f" />
 
 ```bash

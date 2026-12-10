@@ -56,7 +56,7 @@ __*calib_features.py*__ 는 calibration 90초 신호 하나에서 아래 feature
 
 - beat 파형 feature 10개 × ```mean``` / ```sd``` / ```cv``` (90초 평균 수준과 90초 동안의 흔들림)
   - 모델 입력 5개 : ```FO_SP_s```, ```Downstroke_vel```, ```HR_bpm```, ```RR_s```, ```QI```
-  - 파형 5개 : ```SP_DN_s```, ```Amp_SP```, ```Upstroke_vel```,
+  - 파형 3개 : ```SP_DN_s```, ```Amp_SP```, ```Upstroke_vel```,
 - 보조 5개 : ```RR_rmssd_ms```, ```rr_jump_ratio```, ```missing_ratio```, ```beat_count_ratio```, ```dp_missing_ratio```
 
 __*3_calib_feature_screen.py*__ 는 29개 feature 각각이 good 과 bad 에서 다른지 확인합니다.
